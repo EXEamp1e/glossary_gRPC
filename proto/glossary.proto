@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package glossary;
+
+service GlossaryService {
+  rpc GetAllTerms (GetAllTermsRequest) returns (GetAllTermsResponse);
+  rpc GetTerm (GetTermRequest) returns (GetTermResponse);
+  rpc CreateTerm (CreateTermRequest) returns (CreateTermResponse);
+  rpc UpdateTerm (UpdateTermRequest) returns (UpdateTermResponse);
+  rpc DeleteTerm (DeleteTermRequest) returns (DeleteTermResponse);
+}
+
+message Term {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message GetAllTermsRequest {
+  int32 skip = 1;
+  int32 limit = 2;
+}
+
+message GetAllTermsResponse {
+  repeated Term terms = 1;
+  int32 total_count = 2;
+}
+
+message GetTermRequest {
+  string name = 1;
+}
+
+message GetTermResponse {
+  Term term = 1;
+}
+
+message CreateTermRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message CreateTermResponse {
+  Term term = 1;
+}
+
+message UpdateTermRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message UpdateTermResponse {
+  Term term = 1;
+}
+
+message DeleteTermRequest {
+  string name = 1;
+}
+
+message DeleteTermResponse {
+  string message = 1;
+}

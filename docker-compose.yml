@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  grpc-server:
+    build: .
+    ports:
+      - "50051:50051"
+    volumes:
+      - ./glossary.db:/app/glossary.db
+    environment:
+      - PYTHONPATH=/app
+
+  grpc-client:
+    build: .
+    command: python client/client.py
+    volumes:
+      - ./glossary.db:/app/glossary.db
+    depends_on:
+      - grpc-server
+    environment:
+      - PYTHONPATH=/app
