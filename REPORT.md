@@ -12,13 +12,9 @@ pip install -r requirements.txt
 ```bash
 python generate_proto.py
 ```
-3. Запуск сервера:
+3. Запуск:
 ```bash
-python server/main.py
-```
-4. Запуск клиента:
-```bash
-python client/client.py
+python run.py
 ```
 3. Также можно использовать Docker:
 ```bash

@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, Text
-from .database import Base
+from src.server.database import Base
 
 
 class Term(Base):
@@ -10,7 +10,7 @@ class Term(Base):
     description = Column(Text, nullable=False)
 
     def to_proto(self):
-        from generated import glossary_pb2
+        from src.generated import glossary_pb2
         return glossary_pb2.Term(
             id=self.id,
             name=self.name,

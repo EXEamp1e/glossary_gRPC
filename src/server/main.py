@@ -1,12 +1,15 @@
 import grpc
 from concurrent import futures
 import logging
-from sqlalchemy.orm import Session
-from generated import glossary_pb2_grpc, glossary_pb2
-from database import SessionLocal, engine
-import models
+import os
+import sys
 
-# Создание таблиц
+sys.path.append(os.path.join(os.path.dirname(__file__), '../..'))
+
+from src.generated import glossary_pb2_grpc, glossary_pb2
+from src.server.database import SessionLocal, engine
+from src.server import models
+
 models.Base.metadata.create_all(bind=engine)
 
 
@@ -15,10 +18,10 @@ class GlossaryServicer(glossary_pb2_grpc.GlossaryServiceServicer):
         self.db = SessionLocal()
 
     def __del__(self):
-        self.db.close()
+        if hasattr(self, 'db'):
+            self.db.close()
 
     def GetAllTerms(self, request, context):
-        """Получить список всех терминов"""
         try:
             skip = request.skip if request.skip else 0
             limit = request.limit if request.limit else 100
@@ -36,7 +39,6 @@ class GlossaryServicer(glossary_pb2_grpc.GlossaryServiceServicer):
             return glossary_pb2.GetAllTermsResponse()
 
     def GetTerm(self, request, context):
-        """Получить информацию о конкретном термине по ключевому слову"""
         try:
             term = self.db.query(models.Term).filter(
                 models.Term.name == request.name
@@ -54,9 +56,7 @@ class GlossaryServicer(glossary_pb2_grpc.GlossaryServiceServicer):
             return glossary_pb2.GetTermResponse()
 
     def CreateTerm(self, request, context):
-        """Добавить новый термин с описанием"""
         try:
-            # Проверяем, существует ли уже термин
             existing_term = self.db.query(models.Term).filter(
                 models.Term.name == request.name
             ).first()
@@ -82,7 +82,6 @@ class GlossaryServicer(glossary_pb2_grpc.GlossaryServiceServicer):
             return glossary_pb2.CreateTermResponse()
 
     def UpdateTerm(self, request, context):
-        """Обновить существующий термин"""
         try:
             db_term = self.db.query(models.Term).filter(
                 models.Term.name == request.name
@@ -105,7 +104,6 @@ class GlossaryServicer(glossary_pb2_grpc.GlossaryServiceServicer):
             return glossary_pb2.UpdateTermResponse()
 
     def DeleteTerm(self, request, context):
-        """Удалить термин из глоссария"""
         try:
             db_term = self.db.query(models.Term).filter(
                 models.Term.name == request.name
